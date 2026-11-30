@@ -72,6 +72,8 @@ This framework aims to achieve the following objectives:
 
 ## Current Project Status
 
+Plan and deliver coverage by product module. Review one package of discovery, expected results, environment and data prerequisites, and anticipated framework changes before implementation. Run local checks throughout the module and bring the completed changes, execution evidence, and deferred scenarios to one consolidated review and PR. Record explicit Git authorization for the batch in accordance with `AGENTS.md`.
+
 The UI suite covers successful login, invalid credentials, missing username, and missing password through Login and Dashboard page objects. API and E2E suites are planned.
 
 ### Chromium Baseline

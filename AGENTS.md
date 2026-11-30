@@ -23,6 +23,12 @@ AI agents do NOT:
 - Documentation must be reviewed and approved before implementation
 - Test strategy and acceptance criteria drive test design, not the reverse
 
+### Module-Level Delivery
+- Use a product module or a coherent group of module workflows as the unit of planning, approval, review, and publication.
+- Prepare one plan with the flows, expected validations, test data and environments, anticipated file scope, acceptance criteria, and any related framework changes. Continue discovery and drafting until the plan is ready for a consolidated approval.
+- An explicit approval can cover implementation and the named Git operations for the entire batch. Record which operations were authorized and follow the approved scope through local validation and consolidated review. Reopen approval when the scope changes materially or when a required operation was outside the original authorization.
+- Run checks locally during implementation. Bundle the completed module changes and evidence into one review and PR. Document any cases deferred because the required environment, data, or roles are unavailable.
+
 ### Code Quality
 - Use stable, descriptive Playwright locators (prefer `getByRole`, `getByLabel` over CSS/XPath when possible)
 - No hardcoded credentials in test code; use fixtures and environment variables
