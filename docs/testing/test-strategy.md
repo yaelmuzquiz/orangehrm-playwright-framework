@@ -74,7 +74,9 @@ This framework aims to achieve the following objectives:
 
 Plan and deliver coverage by product module. Review one package of discovery, expected results, environment and data prerequisites, and anticipated framework changes before implementation. Run local checks throughout the module and bring the completed changes, execution evidence, and deferred scenarios to one consolidated review and PR. Record explicit Git authorization for the batch in accordance with `AGENTS.md`.
 
-The UI suite covers successful login, invalid credentials, missing username, and missing password. The PIM directory suite covers exact ID search and matching details, empty results and reset, and name autocomplete search. API and E2E suites are planned.
+Keep the batch local through discovery, implementation, regression, and review. Before committing, verify every approved workflow, review the complete diff, and record any deferred scenarios and their prerequisites. Use one commit and one PR for the completed batch. Group related screens and supporting framework changes when they share user workflows or test data.
+
+The UI suite covers four authentication scenarios, three PIM directory scenarios, and four Leave List date-filter scenarios. The 11 cases passed together in Chromium before PR #11 was merged. API and E2E suites are planned.
 
 ### Leave Module Discovery
 
@@ -104,6 +106,28 @@ The [Leave List page object](../../src/pages/LeaveListPage.ts) centralizes the c
 
 Positive result membership and the status, type, employee and sub-unit filters require known matching and non-matching requests. Keep those cases with employee submission, approval, assignment and balance changes in the Leave backlog until a controlled environment provides test employees, an approver, leave types, entitlements and cleanup access.
 
+### Recruitment Module Planning
+
+Status: Six read-only scenarios implemented and passed in Chromium against the public demo. The scenarios leave candidate and vacancy records unchanged.
+
+Treat Candidates and Vacancies as one module batch. The public demo is appropriate for read-only navigation, list filters, form inspection, and cancel flows. Use an authorized environment for changes to business records and tests that require known candidate or vacancy data.
+
+Chromium discovery confirmed `Candidates` at `/web/index.php/recruitment/viewCandidates` and `Vacancies` at `/web/index.php/recruitment/viewJobVacancy`. Candidates provides a Keywords textbox. Scope it to the form input group with the exact `Keywords` text. Both lists expose exact Search and Reset buttons. The Add button matched by name with `/Add/` resolves to one element on each list. `Add Candidate` displays Full Name, Vacancy, and Email. `Add Vacancy` displays Vacancy Name, Job Title, Hiring Manager, and Number of Positions. Cancel returns to the corresponding list in both flows.
+
+| Workflow | Acceptance criteria to confirm in discovery | Data or environment |
+|---|---|---|
+| REC-01 | Search Candidates using a unique synthetic keyword. After the successful request carrying that keyword, verify there are zero candidate rows. | Public demo. The filtered request and zero rows were verified. |
+| REC-02 | Start with a populated Candidates list, apply the empty keyword search, and reset. Verify the keyword clears and the list is populated again. | Public demo with existing rows. Verified in Chromium. |
+| REC-03 | Open Add Candidate from Candidates, verify Full Name and Email are present, and cancel. Verify the Candidates list returns. | Public demo. Navigation, fields, and cancel were verified. |
+| REC-04 | Open Vacancies, select a status from a visible vacancy, and search. After the filtered response, verify the results are nonempty and all displayed statuses match. | Filtered request and visible statuses verified. The sampled demo list had one distinct status. Seed vacancies with differing statuses to verify exclusion. |
+| REC-05 | Capture the initial vacancy status filter, select a different status and search, then reset. Verify the filter returns to its initial value. | Public demo. Reset was verified in Chromium. |
+| REC-06 | Open Add Vacancy from Vacancies, verify Vacancy Name and Hiring Manager are present, and cancel. Verify the Vacancies list returns. | Public demo. Navigation, fields, and cancel were verified. |
+| Candidate and vacancy lifecycle | Create a synthetic vacancy, associate a synthetic candidate, verify both records by unique identity, and confirm the documented application transition. | Deferred until a controlled environment provides a hiring manager, job title, and authorized cleanup. Remove test records in reverse dependency order. |
+
+For search synchronization, match the successful GET to `/api/v2/recruitment/candidates` by the synthetic `keywords` value. Match the GET to `/api/v2/recruitment/vacancies` by the presence of the `status` filter. Use the table and rendered rows for the result assertions. Scope the Status control by the exact label and use its listbox option to select the observed value.
+
+The [Recruitment page object](../../src/pages/RecruitmentPage.ts) centralizes list controls and the [Recruitment spec](../../tests/ui/recruitment/recruitment-lists.spec.ts) reuses the login flow. The 17-case Chromium regression completed with 16 passes, including all six Recruitment cases. The existing PIM-03 case failed in the regression and in an isolated rerun because the public demo returned three autocomplete options where the test requires one. Its implementation and configuration are unchanged from `main`.
+
 ### Chromium Baseline
 
 On 2026-11-27, all four authentication scenarios passed in 20.6 seconds against the OrangeHRM public demo using Node.js 24.19.0, Playwright 1.60.0, and one Chromium worker. This is a single-run baseline. Firefox and WebKit were outside this run.
@@ -126,4 +150,4 @@ Load and validate environment settings before Playwright builds its configuratio
 
 Start CI with one Chromium worker. Use static checks as required PR checks and report the external demo run independently. Review whether smoke can become a required check once a controlled environment is available. Upload the HTML report and configure traces, screenshots and videos for failed runs with limited retention and access. Keep authenticated browser state out of Git and uploaded artifacts.
 
-The updated authentication suite passed all four cases in Chromium in 15.2 seconds against the public demo. Type checking and lint passed locally. A separate diagnostic run with CI settings used an invalid loopback port and confirmed that a failing smoke test produces an HTML report, trace, screenshot, and video. The GitHub Actions workflow still needs its first hosted run and independent review before the pilot is closed.
+The updated authentication suite passed all four cases in Chromium in 15.2 seconds against the public demo. Type checking and lint passed locally. A separate diagnostic run with CI settings used an invalid loopback port and confirmed that a failing smoke test produces an HTML report, trace, screenshot, and video. The hosted demo smoke passed after the runner was pinned to Ubuntu 24.04 in PR #10.
