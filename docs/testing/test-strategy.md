@@ -74,7 +74,35 @@ This framework aims to achieve the following objectives:
 
 Plan and deliver coverage by product module. Review one package of discovery, expected results, environment and data prerequisites, and anticipated framework changes before implementation. Run local checks throughout the module and bring the completed changes, execution evidence, and deferred scenarios to one consolidated review and PR. Record explicit Git authorization for the batch in accordance with `AGENTS.md`.
 
-The UI suite covers successful login, invalid credentials, missing username, and missing password through Login and Dashboard page objects. API and E2E suites are planned.
+The UI suite covers successful login, invalid credentials, missing username, and missing password. The PIM directory suite covers exact ID search and matching details, empty results and reset, and name autocomplete search. API and E2E suites are planned.
+
+### Leave Module Discovery
+
+Chromium exploration on December 2, 2026 confirmed that the public demo admin account could open the following views. The exploration did not submit or assign leave.
+
+| View | Observed route and controls | Proposed coverage |
+|---|---|---|
+| Leave List | `/web/index.php/leave/viewLeaveList`. Date range, status, leave type, employee name and sub-unit filters, with Search and Reset. | Verify list access and filter reset. Use controlled requests to verify that each filter includes expected records and excludes non-matches. |
+| My Leave | `/web/index.php/leave/viewMyLeaveList`. Date range, status and leave type filters. | Use an employee account and seeded requests to verify that the list contains the employee's requests. Confirm the role and visibility rules first. |
+| Apply | `/web/index.php/leave/applyLeave`. Leave type, balance, date range and comments. | In a controlled environment, verify form validation and an employee request that appears in My Leave. Confirm entitlement, request transitions and cleanup before approval. |
+| Assign Leave | `/web/index.php/leave/assignLeave`. Employee, leave type, balance, date range and comments. | In a controlled environment, verify that an authorized user assigns leave to the intended employee and that both views reflect it. |
+
+#### Leave List Date Filters Batch
+
+Status: Implemented and validated in Chromium against the public demo. The tests use an authenticated demo administrator and read-only operations on leave records.
+
+| ID | Flow | Expected validation |
+|---|---|---|
+| LEAVE-01 | Navigate to Leave List and wait for both dates to populate. Enter a far-future date range, blur each input, and select Search. | The list request uses the selected dates. The persistent result header shows `No Records Found`. |
+| LEAVE-02 | Start from the loaded list and capture its initial date values. Submit a different date range and select Reset. | Both dates return to the captured values and the list reloads. |
+| LEAVE-03 | Enter malformed text in From Date, blur the input, and select Search. | The From Date group shows the date format error. The demo displayed `Should be a valid date in yyyy-dd-mm format`. |
+| LEAVE-04 | Enter valid dates with To Date earlier than From Date, then select Search. | The To Date field shows `To date should be after from date`. |
+
+Use the `Leave` link, the `Leave List` heading, and the exact `Search` and `Reset` button names. Scope the date inputs to `.oxd-input-group` by their exact field label and use the textbox role inside each group. Scope the persistent empty state to `.orangehrm-header-container` because the same message can appear in a transient toast. Read the format from the date input placeholder. The demo used `yyyy-dd-mm`, which differs from the ISO date values in the request. Wait for the GET to `/api/v2/leave/employees/leave-requests` with the selected dates so prior list requests cannot satisfy the search wait. Capture the initial dates after they populate because the configured leave period can change.
+
+The [Leave List page object](../../src/pages/LeaveListPage.ts) centralizes the controls and the dedicated [UI spec](../../tests/ui/leave/leave-list-date-filters.spec.ts) reuses the existing login flow. The regression includes the four Leave cases alongside authentication and PIM. TypeScript and lint checks also apply.
+
+Positive result membership and the status, type, employee and sub-unit filters require known matching and non-matching requests. Keep those cases with employee submission, approval, assignment and balance changes in the Leave backlog until a controlled environment provides test employees, an approver, leave types, entitlements and cleanup access.
 
 ### Chromium Baseline
 
