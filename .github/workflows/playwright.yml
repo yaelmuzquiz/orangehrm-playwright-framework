@@ -5,6 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Chromium suite to run against the public demo
+        type: choice
+        default: smoke
+        required: true
+        options:
+          - smoke
+          - regression
   schedule:
     - cron: '23 12 * * 1-5'
 
@@ -26,7 +35,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
 
-  demo-smoke:
+  demo-tests:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -40,13 +49,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Load public demo settings
+        run: cp .env.example .env
       - name: Run smoke against the public demo
-        run: |
-          cp .env.example .env
-          npm run test:smoke -- --project=chromium
+        if: github.event_name == 'schedule' || inputs.suite == 'smoke'
+        run: npm run test:smoke -- --project=chromium
+      - name: Run regression against the public demo
+        if: github.event_name == 'workflow_dispatch' && inputs.suite == 'regression'
+        run: npm test -- --project=chromium
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: playwright-demo-report
+          name: ${{ inputs.suite == 'regression' && 'playwright-demo-regression-report' || 'playwright-demo-report' }}
           path: playwright-report/
           retention-days: 7

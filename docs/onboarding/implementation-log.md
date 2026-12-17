@@ -83,7 +83,7 @@
 | 2026-05-28 | 3 | Model selection guide | Guidelines established | Cost-aware AI assistance planning |
 | 2026-05-28 | 4 | Login Flow Discovery (controlled) | `ui-explorer` + `explore-ui-flow` used with Playwright MCP; Dashboard reached | Audit found unauthorized root-level screenshots and unverified label-based locators; screenshots removed and locators corrected to placeholder/role-based recommendations; lesson: audit discovery outputs before commit; skill must control evidence generation and locator verification |
 
-## Next Steps
+## Initial Roadmap Notes
 - Phase 4 (In Progress): Controlled UI exploration and discovery documentation
   - Login Flow discovery: documented, audited, and pending PR together with skill governance improvements and this implementation-log update
 - Establish test data and discovery documentation patterns
@@ -100,4 +100,16 @@
 
 | 2026-05-28 | 7 | Senior QA strategy agent layer | Created senior-qa-strategist agent, analyze-test-coverage skill and reusable coverage analysis template | - Result: Senior QA strategist agent and reusable coverage-analysis skill added to repository; a coverage-analysis template was created under docs/testing.\n- Lesson learned: AI should not only generate code; it should also support senior-level coverage analysis, risk prioritization and next-increment selection. |
 
-Current Phase: Phase 7 - Senior QA Strategy (in progress)
+## Public Demo Delivery Status
+
+The local delivery covers 28 Chromium scenarios across UI, API, and E2E. It includes PIM autocomplete stabilization, the Admin read-only suite, three PIM API checks, and the Admin-to-PIM identity journey. The [coverage matrix](../testing/test-strategy.md#risk-and-coverage-matrix) maps those cases to the risks they address. The [execution guide](getting-started.md#run-the-test-suites) covers setup, commands, and reports.
+
+| Completion check | Evidence |
+|---|---|
+| Reproducible local install | A clean working-tree snapshot installed the locked dependencies, passed TypeScript and lint, and discovered the 24 UI, three API, and one E2E case. |
+| Full demo regression | All 28 cases passed in the snapshot. The separate CI rehearsal passed all 28 with one Chromium worker in 4.3 minutes. |
+| Failure diagnostics | An isolated smoke failure produced the HTML report, trace, screenshot, and video. |
+| Workflow routing | Local inspection verified static checks on PR and main push, scheduled smoke, both manual choices, and the report naming and retention settings. |
+| Hosted acceptance | Pending. Run the manual `smoke` and `regression` modes on GitHub and verify their respective artifact uploads. |
+
+The portfolio uses the public Admin account and existing demo records. The documented completion criteria cover read-only workflows. Tests that require business-record writes, seeded records, or a second account are outside this delivery scope.
