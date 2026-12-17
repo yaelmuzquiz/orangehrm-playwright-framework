@@ -3,8 +3,37 @@
 ## Project Purpose
 This repository contains a professional QA Automation framework for the OrangeHRM Demo Web Application, built with Playwright and TypeScript. The framework is designed as a portfolio showcase demonstrating enterprise-grade test automation practices suitable for Senior QA Automation Engineer roles.
 
-## Prerequisites
-Before working with this project, ensure you have the following installed and configured:
+## Run the Test Suites
+
+Use Node.js 24, npm, Git, and network access to the public OrangeHRM demo. GitHub Actions uses Node.js 24. Playwright and TypeScript versions come from the repository lockfile.
+
+From the repository root in PowerShell, install the locked dependencies and Chromium. If you already have a local `.env`, review the target before replacing its settings. For a fresh copy, use the demo settings from `.env.example`.
+
+```powershell
+npm.cmd ci
+npx.cmd playwright install chromium
+Copy-Item .env.example .env
+```
+
+| What to run | PowerShell command |
+|---|---|
+| Login smoke | `npm.cmd run test:smoke -- --project=chromium --workers=1` |
+| UI regression | `npm.cmd run test:ui -- --project=chromium --workers=1` |
+| PIM API suite | `npx.cmd playwright test tests/api --project=chromium --workers=1` |
+| Admin-to-PIM E2E | `npx.cmd playwright test tests/e2e --project=chromium --workers=1` |
+| Full Chromium regression | `npm.cmd test -- --project=chromium --workers=1` |
+| TypeScript and lint | `npm.cmd run typecheck` followed by `npm.cmd run lint` |
+| Open the last HTML report | `npm.cmd run report` |
+
+The baseline contains 24 UI, three API, and one E2E case. The suites use the public Admin account and existing records. The PIM empty-result tests accept `ORANGEHRM_PIM_UNUSED_EMPLOYEE_ID` if the default ID is used by a record in the current demo dataset. See the [test strategy](../testing/test-strategy.md) for the coverage matrix and evidence.
+
+### GitHub Actions
+
+The `Playwright` workflow runs TypeScript and lint on pull requests and pushes to `main`. Scheduled runs execute the Chromium login smoke. In **Actions → Playwright → Run workflow**, choose `smoke` for login or `regression` for the full UI, API, and E2E suite. The default is `smoke`. Download `playwright-demo-report` for smoke or `playwright-demo-regression-report` for regression. Reports expire after seven days. See the [workflow](../../.github/workflows/playwright.yml).
+
+## Original Development Setup
+
+These versions record the initial development setup.
 
 ### Development Environment
 - **Node.js** v20.17.0

@@ -41,11 +41,37 @@ test.describe('PIM employee directory @functional-ui', () => {
 
   test('PIM-03 finds the employee selected from name autocomplete', async ({ page }) => {
     const directory = new EmployeeListPage(page);
-    const { id, firstName, lastName } = await directory.firstEmployee();
+    const id = await directory.selectEmployeeByFullName();
 
-    await directory.searchByName(firstName, lastName);
+    await directory.searchSelectedEmployee();
 
     await expect(directory.rows).toHaveCount(1);
     await expect(directory.matchingId(id)).toBeVisible();
+  });
+
+  test('PIM-08 combines name and ID filters and resets both', async ({ page }) => {
+    const directory = new EmployeeListPage(page);
+    const id = await directory.selectEmployeeByFullName();
+    const otherId = await directory.anotherEmployeeId(id);
+
+    await directory.searchSelectedEmployee(id);
+    await expect(directory.rows).toHaveCount(1);
+    await expect(directory.matchingId(id)).toBeVisible();
+
+    await directory.searchSelectedEmployee(otherId);
+    await expect(directory.emptyResult).toBeVisible();
+    await expect(directory.rows).toHaveCount(0);
+
+    await directory.reset();
+    await expect(directory.employeeName).toHaveValue('');
+    await expect(directory.employeeId).toHaveValue('');
+    await expect(directory.rows.first()).toBeVisible();
+  });
+
+  test('PIM-09 opens and cancels the Add Employee form', async ({ page }) => {
+    const directory = new EmployeeListPage(page);
+
+    await directory.openAddEmployee();
+    await directory.cancelAddEmployee();
   });
 });
